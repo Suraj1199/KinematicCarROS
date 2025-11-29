@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+
+<launch>
+
+ <arg name="map_file_path" default="$(find manoeuvres)/maps/FINAL.yaml"/>
+ <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file_path)" />
+ <node pkg="tf" type="static_transform_publisher" name="map_to_odom_broadcaster" args="1 4 0 -2.3561 0 0 map odom 30"/>
+ 
+ <include file="$(find laser_scan_matcher)/demo/test.launch"/>
+ 
+ <!--
+ <arg name="pose_topic_name" default="/pose_stamped"/>
+ <node pkg="manoeuvres" type="custom_path_publisher.py" name="path_publisher" 
+   args="$(arg pose_topic_name)"/>
+ <node pkg="manoeuvres" type="waypoint_following.py" name="waypoint_follower" 
+   args="$(arg pose_topic_name)"/> 
+ -->
+
+ <!-- <include file="$(find amcl)/examples/amcl_diff.launch"/> -->
+ 
+ <node pkg="move_base" type="move_base" name="move_base" output="screen">
+    <param name="controller_frequency" value="10.0"/>
+    <rosparam file="$(find manoeuvres)/config/costmap_common_params.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(find manoeuvres)/config/costmap_common_params.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(find manoeuvres)/config/local_costmap_params.yaml" command="load" />
+    <rosparam file="$(find manoeuvres)/config/global_costmap_params.yaml" command="load" />
+    <rosparam file="$(find manoeuvres)/config/trajectory_planner.yaml" command="load" />
+  </node>
+  
+ <node pkg="rviz" type="rviz" name="rviz"
+  args="-d $(find hector_slam_launch)/rviz_cfg/planning_window.rviz"/>
+ 
+</launch>
+'''
+plt.subplot(311)
+plt.plot(ys, 'g')
+plt.ylim(-60,60)
+plt.title('steering angle (in degrees)')
+plt.subplot(312)
+plt.plot(ys1,'b')
+plt.plot([0] * buffer_length, 'k--')
+plt.ylim(-60,60)
+plt.title('yaw angle (in degreees)')
+plt.subplot(313)
+plt.plot(ys2,'r')
+plt.ylim(-60,60)
+plt.title('sideslip angle (in degrees)')
+plt.tight_layout()
+plt.savefig('/home/vescracecar/lqr_graph.png')
+plt.clf()
+img = cv.imread('/home/vescracecar/lqr_graph.png')
+cv.imshow('Graph', img)
+cv.waitKey(1)
+plt.subplot(311)
+plt.plot(ys, 'g')
+plt.ylim(-60,60)
+plt.title('steering angle (in degrees)')
+plt.subplot(312)
+plt.plot(ys1,'b')
+plt.plot([0] * buffer_length, 'k--')
+plt.ylim(-60,60)
+plt.title('yaw angle (in degreees)')
+plt.subplot(313)
+plt.plot(ys2,'r')
+plt.ylim(-60,60)
+plt.title('sideslip angle (in degrees)')
+plt.tight_layout()
+plt.savefig('/home/vescracecar/lqr_graph.png')

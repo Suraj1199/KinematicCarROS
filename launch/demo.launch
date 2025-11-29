@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+
+<launch>
+
+ <arg name="map_file_path" default="$(find manoeuvres)/maps/FINAL.yaml"/>
+
+ <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file_path)" />
+
+<!-- <node pkg="tf" type="static_transform_publisher" name="odom_to_map_broadcaster" args="3.5255 2.1193 0 2.3561 0 0 odom map 10"/>
+ -->
+ <node pkg="tf" type="static_transform_publisher" name="map_to_odom_broadcaster" args="0 0 0 0 0 0 map odom 20"/>
+
+ <include file="$(find laser_scan_matcher)/launch/test.launch"/>
+
+ <node pkg="rviz" type="rviz" name="rviz" args="-d $(find manoeuvres)/rviz_cfg/saved_window.rviz" output="screen"/>
+
+ <arg name="pose_topic" default="/pose_stamped"/>
+ <arg name="vel_topic" default="/encoder/vel" />
+ <arg name="ref_vel_topic" default="/cmd_vel" />
+ 
+ <include file="$(find amcl)/examples/amcl_diff.launch"/>
+
+ <node pkg="sensors" type="encoder_filtered_ros.py" name="encoder_data_publisher" /> 
+ 
+ <node pkg="manoeuvres" type="global_path_planner.py" name="global_path_planner"
+  args="$(arg pose_topic) -y" output="screen"/>
+ 
+ <node pkg="controllers" type="pid_reference_tracker.py" name="pid_reference_tracker" 
+  args="$(arg vel_topic) $(arg ref_vel_topic) $(arg gains_file_name)" />
+ 
+ <node pkg="controllers" type="stanley_path_follower.py" name="stanley_path_follower" 
+  args="$(arg pose_topic) $(arg vel_topic)" />
+
+ <node pkg="actuation" type="drive_car.py" name="car_driver" 
+  args="pid/throttle stanley/steering" />
+
+</launch>

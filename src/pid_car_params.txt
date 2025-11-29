@@ -1,0 +1,5 @@
+(throttle)(throttle_gain)(throttle_offset), 0., 0.4, 0
+(throttle_kp)(throttle_kd)(throttle_ki), 0, 0, 0
+(steering)(steering_gain)(steering_offset), 0, -0.65, 0
+(steering_kp)(steering_kd)(steering_ki), 3, 0, 0
+(look_ahead_distance), 2

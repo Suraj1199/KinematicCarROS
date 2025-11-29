@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+
+<launch>
+
+ <arg name="pose_topic" default="/pose_stamped"/>
+ <arg name="path_topic" default="/global_path"/>
+ <arg name="vel_topic" default="/encoder/vel"/>
+ <arg name="ref_vel_topic" default="/cmd_vel"/>
+ <arg name="steer_topic" default="/stanley/steering"/>
+ <arg name="map_file_path" default="/home/jetson/catkin_ws/maps/PLATOON.yaml"/>
+
+ <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file_path)" />
+
+ <include file="$(find laser_scan_matcher)/launch/test.launch"/>
+
+ <node pkg="sensors" type="encoder_filtered_ros.py" name="encoder_data_publisher" />
+ 
+ <node pkg="amcl" type="amcl" name="amcl">
+   <param name="initial_pose_x" value="7" />
+   <param name="initial_pose_y" value="1.5" />
+   <param name="initial_pose_a" value="3.1415" />
+ </node>
+ <node pkg="rviz" type="rviz" name="rviz" args="-d /home/jetson/IMPORTANT/rviz_cfg/platoon_window.rviz" />
+
+ <node pkg="manoeuvres" type="global_path_planner.py" name="global_path_planner"
+   args="$(arg pose_topic) -y" output="screen"/>
+
+<!-- <node pkg="manoeuvres" type="stanley_path_follower.py" name="stanley_path_follower"
+   args="$(arg pose_topic) $(arg ref_vel_topic)" output="screen"/>
+
+ <node pkg="manoeuvres" type="car_driver_pid.py" name="car_driver_pid"
+   args="$(arg vel_topic) $(arg ref_vel_topic) $(arg steer_topic)"/>
+-->
+
+</launch>
