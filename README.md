@@ -2,6 +2,7 @@
 
 A ROS-based project demonstrating autonomous navigation of a kinematic car model using path planning and advanced control techniques.
 
+![Demo](media/training-rviz.gif)
 ## Key Features
 
 *   **Kinematic Car Simulation:** A Python-based simulator accurately models the vehicle's kinematic behavior for realistic testing and development.
